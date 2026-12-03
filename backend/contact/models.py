@@ -20,6 +20,12 @@ class Enquiry(models.Model):
 
     email = models.EmailField(max_length=254)
 
+    phone = models.CharField(
+        max_length=25,
+        null=True,
+        blank=True,
+    )
+
     company = models.CharField(
         max_length=200,
         blank=True,

@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { SyntheticEvent } from "react";
 import Link from "next/link";
 import {
   FaArrowRight,
@@ -17,6 +18,7 @@ import api from "@/lib/api";
 type EnquiryForm = {
   full_name: string;
   email: string;
+  phone: string;
   company: string;
   enquiry_type: string;
   subject: string;
@@ -26,6 +28,7 @@ type EnquiryForm = {
 const initialForm: EnquiryForm = {
   full_name: "",
   email: "",
+  phone: "",
   company: "",
   enquiry_type: "",
   subject: "",
@@ -83,6 +86,15 @@ export default function ContactPage() {
       errors.email = "Please enter a valid email address.";
     }
 
+    if (!form.phone.trim()) {
+      errors.phone = "Please enter your phone number.";
+    } else {
+      const phoneDigits = form.phone.replace(/\D/g, "");
+      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+        errors.phone = "Please enter a valid phone number (7–15 digits).";
+      }
+    }
+
     if (!form.enquiry_type) {
       errors.enquiry_type = "Please select an enquiry type.";
     }
@@ -100,7 +112,7 @@ export default function ContactPage() {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setSuccess("");
@@ -116,6 +128,7 @@ export default function ContactPage() {
       await api.post("/contact/", {
         full_name: form.full_name.trim(),
         email: form.email.trim(),
+        phone: form.phone.trim(),
         company: form.company.trim(),
         enquiry_type: form.enquiry_type,
         subject: form.subject.trim(),
@@ -369,6 +382,36 @@ export default function ContactPage() {
                   {fieldErrors.email && (
                     <p id="email-error" className="mt-2 text-sm text-red-400">
                       {fieldErrors.email}
+                    </p>
+                  )}
+                </div>
+
+                {/* Phone number */}
+                <div>
+                  <label htmlFor="phone" className={labelClass}>
+                    Phone number <span className="text-red-400">*</span>
+                  </label>
+
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    maxLength={25}
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="Enter your phone number"
+                    aria-invalid={!!fieldErrors.phone}
+                    aria-describedby={
+                      fieldErrors.phone ? "phone-error" : undefined
+                    }
+                    className={inputClass}
+                  />
+
+                  {fieldErrors.phone && (
+                    <p id="phone-error" className="mt-2 text-sm text-red-400">
+                      {fieldErrors.phone}
                     </p>
                   )}
                 </div>

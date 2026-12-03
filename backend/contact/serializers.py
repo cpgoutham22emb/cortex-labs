@@ -11,6 +11,7 @@ class EnquirySerializer(serializers.ModelSerializer):
             "id",
             "full_name",
             "email",
+            "phone",
             "company",
             "enquiry_type",
             "subject",
@@ -39,6 +40,23 @@ class EnquirySerializer(serializers.ModelSerializer):
         if not value:
             raise serializers.ValidationError(
                 "Subject is required."
+            )
+
+        return value
+
+    def validate_phone(self, value):
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Phone number is required."
+            )
+
+        digits = "".join(char for char in value if char.isdigit())
+
+        if not 7 <= len(digits) <= 15:
+            raise serializers.ValidationError(
+                "Enter a valid phone number."
             )
 
         return value
